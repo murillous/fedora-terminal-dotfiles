@@ -186,6 +186,11 @@ find "$HOME/.ssh" -mindepth 1 -type d -exec chmod 700 {} +
 find "$HOME/.ssh" -type f -exec chmod 600 {} +
 find "$HOME/.ssh" -type f \( -name "*.pub" -o -name "known_hosts*" \) -exec chmod 644 {} +
 
+# 11. Estrutura de pastas de desenvolvimento (~/dev e ~/tools) com os CLAUDE.md de cada área
+# Nunca sobrescreve nada que já existe. O desinstalador não remove essas pastas.
+echo "📁 Organizando as pastas de desenvolvimento..."
+curl -fsSL https://raw.githubusercontent.com/murillous/fedora-terminal-dotfiles/main/setup_dev_structure.sh | bash
+
 echo "✅ Instalação concluída com sucesso no Fedora!"
 echo "➡️  Nota: O Kitty já está configurado (via dotfiles) para forçar o uso do Zsh."
 echo "⚠️  Faça logout e login de novo para valer o grupo docker e o atalho Meta+Return."
