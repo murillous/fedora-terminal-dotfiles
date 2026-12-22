@@ -173,7 +173,7 @@ NO_ATTRIBUTION_RULE='- Nunca adicionar menção ao Claude nem co-autoria em comm
 [ -f "$HOME/.claude/CLAUDE.md" ] || printf '# Preferências globais\n' > "$HOME/.claude/CLAUDE.md"
 grep -qxF -- "$NO_ATTRIBUTION_RULE" "$HOME/.claude/CLAUDE.md" || printf '\n%s\n' "$NO_ATTRIBUTION_RULE" >> "$HOME/.claude/CLAUDE.md"
 
-# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes)
+# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes, Context Mode)
 if ! grep -q '^## Escopo' "$HOME/.claude/CLAUDE.md"; then
   if GLOBAL_RULES="$(curl -fsSL "$CLAUDE_FILES_URL/regras-globais.md")"; then
     printf '\n%s\n' "$GLOBAL_RULES" >> "$HOME/.claude/CLAUDE.md"

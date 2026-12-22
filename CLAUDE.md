@@ -20,7 +20,7 @@ Kitty, fontes, NVM/Node, pnpm, Bun, Claude Code com skills, Docker, SSH e a estr
 - Scripts em Bash, com fim de linha LF. O instalador roda por `curl | bash`, então não pode depender de ler o próprio arquivo nem de stdin. Perguntas leem de `/dev/tty`.
 - Todo passo deve ser **idempotente**: rodar duas vezes não quebra nem duplica nada (`[ -d ... ]`, `grep -qxF`, `mkdir -p`).
 - Nunca sobrescreva arquivo do usuário sem checar. `settings.json` do Claude é mesclado com `node`, não substituído.
-- Se adicionar um passo ao instalador, adicione o inverso ao `uninstall_terminal.sh`, exceto para dados do usuário (`~/dev`, `~/tools`, `~/.ssh`), que nunca são apagados.
+- Se adicionar um passo ao instalador, adicione o inverso ao `uninstall_terminal.sh`, exceto para dados do usuário (`~/dev`, `~/tools`, `~/.ssh`), que nunca são apagados, e os plugins do Claude Code, que ficam.
 - Mensagens e comentários em português, com emoji no mesmo estilo dos scripts existentes.
 - Mudou o `terminal-setup.tar.gz`? Ele é LFS: `git lfs` precisa estar instalado antes do commit.
 - Valide antes de commitar: `for f in install_terminal.sh setup_dev_structure.sh uninstall_terminal.sh claude/instalar-skills.sh; do bash -n "$f"; done`.

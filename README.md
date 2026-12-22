@@ -29,7 +29,7 @@ Cada pasta recebe um `CLAUDE.md` com as regras do contexto, para o Claude Code s
 ## Claude Code
 
 O instalador acrescenta as regras de `claude/regras-globais.md` ao `~/.claude/CLAUDE.md` (escopo, testes, números,
-relatórios e outros agentes) e mantém o que já estiver lá.
+relatórios, outros agentes e quando usar o Context Mode) e mantém o que já estiver lá.
 
 No primeiro início do Claude Code, um hook baixa as 15 skills de
 [CLAUDE.md-for-Opus-Sonnet-5.6](https://github.com/51bodila/CLAUDE.md-for-Opus-Sonnet-5.6), sempre do mesmo commit
