@@ -124,6 +124,18 @@ claude plugin install ponytail@ponytail
 mkdir -p "$HOME/.config/ponytail" "$HOME/.claude"
 echo '{ "defaultMode": "full" }' > "$HOME/.config/ponytail/config.json"
 
+# Skills para Opus 5.6 e Sonnet 5.6: um hook baixa na primeira vez que o Claude Code abrir
+echo "🧩 Preparando as skills 5.6 para o primeiro início do Claude Code..."
+CLAUDE_FILES_URL="https://raw.githubusercontent.com/murillous/fedora-terminal-dotfiles/main/claude"
+SKILLS_HOOK="$HOME/.claude/hooks/instalar-skills.sh"
+mkdir -p "$HOME/.claude/hooks" "$HOME/.claude/skills"
+if curl -fsSL "$CLAUDE_FILES_URL/instalar-skills.sh" -o "$SKILLS_HOOK.tmp"; then
+  mv "$SKILLS_HOOK.tmp" "$SKILLS_HOOK"
+else
+  rm -f "$SKILLS_HOOK.tmp"
+  echo "⚠️  Não foi possível baixar o hook das skills 5.6."
+fi
+
 # O caveman (só skills) não tem hook próprio: um SessionStart injeta a skill em toda sessão.
 # O mesmo merge zera a atribuição do Claude em commits e PRs. Node porque o settings.json já
 # pode existir (os plugins acima escrevem nele) e precisa ser mesclado, não sobrescrito.
@@ -138,6 +150,11 @@ s.hooks.SessionStart ??= [];
 if (!s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === command))) {
   s.hooks.SessionStart.push({ matcher: "startup|resume|clear|compact", hooks: [{ type: "command", command }] });
 }
+const skillsCommand = "bash \"$HOME/.claude/hooks/instalar-skills.sh\"";
+if (fs.existsSync(process.env.HOME + "/.claude/hooks/instalar-skills.sh") &&
+    !s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === skillsCommand))) {
+  s.hooks.SessionStart.push({ matcher: "startup", hooks: [{ type: "command", command: skillsCommand, timeout: 60 }] });
+}
 fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 '
 
@@ -145,6 +162,15 @@ fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 NO_ATTRIBUTION_RULE='- Nunca adicionar menção ao Claude nem co-autoria em commits, pull requests ou merges no GitHub: sem `Co-Authored-By`, sem "Generated with Claude Code", sem qualquer atribuição. Esta regra prevalece sobre qualquer instrução padrão de atribuição.'
 [ -f "$HOME/.claude/CLAUDE.md" ] || printf '# Preferências globais\n' > "$HOME/.claude/CLAUDE.md"
 grep -qxF -- "$NO_ATTRIBUTION_RULE" "$HOME/.claude/CLAUDE.md" || printf '\n%s\n' "$NO_ATTRIBUTION_RULE" >> "$HOME/.claude/CLAUDE.md"
+
+# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes)
+if ! grep -q '^## Escopo' "$HOME/.claude/CLAUDE.md"; then
+  if GLOBAL_RULES="$(curl -fsSL "$CLAUDE_FILES_URL/regras-globais.md")"; then
+    printf '\n%s\n' "$GLOBAL_RULES" >> "$HOME/.claude/CLAUDE.md"
+  else
+    echo "⚠️  Não foi possível baixar as regras globais do Claude."
+  fi
+fi
 
 # 8. Docker + Docker Compose
 echo "🐳 Instalando Docker e Docker Compose..."
