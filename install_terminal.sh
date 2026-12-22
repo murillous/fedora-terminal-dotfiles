@@ -98,7 +98,7 @@ if [ ! -x "$HOME/.bun/bin/bun" ]; then
   curl -fsSL https://bun.sh/install | bash
 fi
 
-# 7. Claude Code + skills do Matt Pocock + Caveman + Context Mode
+# 7. Claude Code + skills do Matt Pocock + Context Mode + Ponytail + frontend
 echo "🤖 Instalando Claude Code..."
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v claude >/dev/null 2>&1; then
@@ -108,9 +108,6 @@ fi
 echo "🧠 Instalando as skills do Matt Pocock..."
 claude plugin marketplace add anthropics/claude-plugins-official 2>/dev/null
 claude plugin install mattpocock-skills@claude-plugins-official
-
-echo "🪨 Instalando as skills do Caveman..."
-npx -y skills add JuliusBrussee/caveman -g -s '*' -y
 
 echo "🗜️  Instalando o Context Mode..."
 claude plugin marketplace add mksglu/context-mode
@@ -124,19 +121,49 @@ claude plugin install ponytail@ponytail
 mkdir -p "$HOME/.config/ponytail" "$HOME/.claude"
 echo '{ "defaultMode": "full" }' > "$HOME/.config/ponytail/config.json"
 
-# O caveman (só skills) não tem hook próprio: um SessionStart injeta a skill em toda sessão.
-# O mesmo merge zera a atribuição do Claude em commits e PRs. Node porque o settings.json já
+echo "🎨 Instalando as skills de frontend..."
+claude plugin install frontend-design@claude-plugins-official
+claude plugin marketplace add https://github.com/zarazhangrui/frontend-slides.git
+claude plugin install frontend-slides@frontend-slides
+
+# Skills para Opus 5.6 e Sonnet 5.6: um hook baixa na primeira vez que o Claude Code abrir
+echo "🧩 Preparando as skills 5.6 para o primeiro início do Claude Code..."
+CLAUDE_FILES_URL="https://raw.githubusercontent.com/murillous/fedora-terminal-dotfiles/main/claude"
+SKILLS_HOOK="$HOME/.claude/hooks/instalar-skills.sh"
+mkdir -p "$HOME/.claude/hooks" "$HOME/.claude/skills"
+if curl -fsSL "$CLAUDE_FILES_URL/instalar-skills.sh" -o "$SKILLS_HOOK.tmp"; then
+  mv "$SKILLS_HOOK.tmp" "$SKILLS_HOOK"
+else
+  rm -f "$SKILLS_HOOK.tmp"
+  echo "⚠️  Não foi possível baixar o hook das skills 5.6."
+fi
+
+# ui-audit: skill própria, guardada neste repositório. O marcador diz ao desinstalador que ela veio daqui.
+UI_AUDIT_DIR="$HOME/.claude/skills/ui-audit"
+if [ ! -e "$UI_AUDIT_DIR" ]; then
+  if UI_AUDIT="$(curl -fsSL "$CLAUDE_FILES_URL/skills/ui-audit/SKILL.md")"; then
+    mkdir -p "$UI_AUDIT_DIR"
+    printf '%s\n' "$UI_AUDIT" > "$UI_AUDIT_DIR/SKILL.md"
+    touch "$UI_AUDIT_DIR/.fedora-dotfiles"
+  else
+    echo "⚠️  Não foi possível baixar a skill ui-audit."
+  fi
+fi
+
+# Registra o hook das skills, remove o hook do Caveman deixado por versões antigas deste instalador
+# e zera a atribuição do Claude em commits e PRs. Node porque o settings.json já
 # pode existir (os plugins acima escrevem nele) e precisa ser mesclado, não sobrescrito.
 node -e '
 const fs = require("fs");
 const file = process.env.HOME + "/.claude/settings.json";
 const s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-const command = "printf \"CAVEMAN MODE ACTIVE — mode: caveman (full)\\n\\n\"; cat \"$HOME/.agents/skills/caveman/SKILL.md\"";
 s.attribution = { commit: "", pr: "" };
 s.hooks ??= {};
-s.hooks.SessionStart ??= [];
-if (!s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === command))) {
-  s.hooks.SessionStart.push({ matcher: "startup|resume|clear|compact", hooks: [{ type: "command", command }] });
+s.hooks.SessionStart = (s.hooks.SessionStart ?? []).filter((h) => !h.hooks?.some((c) => c.command?.includes("CAVEMAN MODE ACTIVE")));
+const skillsCommand = "bash \"$HOME/.claude/hooks/instalar-skills.sh\"";
+if (fs.existsSync(process.env.HOME + "/.claude/hooks/instalar-skills.sh") &&
+    !s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === skillsCommand))) {
+  s.hooks.SessionStart.push({ matcher: "startup", hooks: [{ type: "command", command: skillsCommand, timeout: 60 }] });
 }
 fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 '
@@ -145,6 +172,15 @@ fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 NO_ATTRIBUTION_RULE='- Nunca adicionar menção ao Claude nem co-autoria em commits, pull requests ou merges no GitHub: sem `Co-Authored-By`, sem "Generated with Claude Code", sem qualquer atribuição. Esta regra prevalece sobre qualquer instrução padrão de atribuição.'
 [ -f "$HOME/.claude/CLAUDE.md" ] || printf '# Preferências globais\n' > "$HOME/.claude/CLAUDE.md"
 grep -qxF -- "$NO_ATTRIBUTION_RULE" "$HOME/.claude/CLAUDE.md" || printf '\n%s\n' "$NO_ATTRIBUTION_RULE" >> "$HOME/.claude/CLAUDE.md"
+
+# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes)
+if ! grep -q '^## Escopo' "$HOME/.claude/CLAUDE.md"; then
+  if GLOBAL_RULES="$(curl -fsSL "$CLAUDE_FILES_URL/regras-globais.md")"; then
+    printf '\n%s\n' "$GLOBAL_RULES" >> "$HOME/.claude/CLAUDE.md"
+  else
+    echo "⚠️  Não foi possível baixar as regras globais do Claude."
+  fi
+fi
 
 # 8. Docker + Docker Compose
 echo "🐳 Instalando Docker e Docker Compose..."

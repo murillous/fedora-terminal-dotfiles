@@ -9,6 +9,9 @@ Kitty, fontes, NVM/Node, pnpm, Bun, Claude Code com skills, Docker, SSH e a estr
 - `uninstall_terminal.sh`: desfaz o que o instalador fez no terminal. Não remove `~/dev` nem `~/tools`.
 - `setup_dev_structure.sh`: cria `~/dev` (thera, pessoal, faculdade, prisma) e `~/tools`, e instala os `CLAUDE.md`. Chamado pelo instalador e usável sozinho.
 - `dev-structure/`: fonte dos `CLAUDE.md` copiados para `~/dev` e `~/tools`. Edite aqui, não em `~`.
+- `claude/regras-globais.md`: regras acrescentadas ao `~/.claude/CLAUDE.md` pelo instalador, só se a seção `## Escopo` ainda não existir.
+- `claude/instalar-skills.sh`: hook que baixa as skills 5.6 no primeiro início do Claude Code. O repositório delas é de terceiros e fica preso a um commit: leia o diff antes de trocar.
+- `claude/skills/ui-audit/`: skill própria de auditoria de UI, copiada pelo instalador para `~/.claude/skills`.
 - `terminal-setup.tar.gz`: `.zshrc`, `.p10k.zsh`, config do Kitty e fontes. Fica no Git LFS (`.gitattributes`).
 
 ## Regras para mexer aqui
@@ -20,7 +23,7 @@ Kitty, fontes, NVM/Node, pnpm, Bun, Claude Code com skills, Docker, SSH e a estr
 - Se adicionar um passo ao instalador, adicione o inverso ao `uninstall_terminal.sh`, exceto para dados do usuário (`~/dev`, `~/tools`, `~/.ssh`), que nunca são apagados.
 - Mensagens e comentários em português, com emoji no mesmo estilo dos scripts existentes.
 - Mudou o `terminal-setup.tar.gz`? Ele é LFS: `git lfs` precisa estar instalado antes do commit.
-- Valide antes de commitar: `bash -n install_terminal.sh setup_dev_structure.sh uninstall_terminal.sh`.
+- Valide antes de commitar: `for f in install_terminal.sh setup_dev_structure.sh uninstall_terminal.sh claude/instalar-skills.sh; do bash -n "$f"; done`.
 
 ## Commits e PRs
 
