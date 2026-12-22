@@ -91,14 +91,14 @@ echo "📦 Instalando o pnpm..."
 grep -qx 'allow-scripts=pnpm' "$HOME/.npmrc" 2>/dev/null || echo 'allow-scripts=pnpm' >> "$HOME/.npmrc"
 npm install -g pnpm
 
-# Bun
+# Bun: o Context Mode usa ele para rodar o sandbox de 3 a 5x mais rápido
 echo "🥟 Instalando o Bun..."
 if [ ! -x "$HOME/.bun/bin/bun" ]; then
   # O instalador adiciona o ~/.bun/bin ao PATH no .zshrc (por isso só roda uma vez)
   curl -fsSL https://bun.sh/install | bash
 fi
 
-# 7. Claude Code + skills do Matt Pocock + Ponytail + frontend
+# 7. Claude Code + skills do Matt Pocock + Context Mode + Ponytail + frontend
 echo "🤖 Instalando Claude Code..."
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v claude >/dev/null 2>&1; then
@@ -108,6 +108,10 @@ fi
 echo "🧠 Instalando as skills do Matt Pocock..."
 claude plugin marketplace add anthropics/claude-plugins-official 2>/dev/null
 claude plugin install mattpocock-skills@claude-plugins-official
+
+echo "🗜️  Instalando o Context Mode..."
+claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
 
 echo "🐴 Instalando o Ponytail..."
 claude plugin marketplace add DietrichGebert/ponytail
@@ -169,7 +173,7 @@ NO_ATTRIBUTION_RULE='- Nunca adicionar menção ao Claude nem co-autoria em comm
 [ -f "$HOME/.claude/CLAUDE.md" ] || printf '# Preferências globais\n' > "$HOME/.claude/CLAUDE.md"
 grep -qxF -- "$NO_ATTRIBUTION_RULE" "$HOME/.claude/CLAUDE.md" || printf '\n%s\n' "$NO_ATTRIBUTION_RULE" >> "$HOME/.claude/CLAUDE.md"
 
-# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes)
+# Regras globais de trabalho (escopo, testes, números, relatórios, outros agentes, Context Mode)
 if ! grep -q '^## Escopo' "$HOME/.claude/CLAUDE.md"; then
   if GLOBAL_RULES="$(curl -fsSL "$CLAUDE_FILES_URL/regras-globais.md")"; then
     printf '\n%s\n' "$GLOBAL_RULES" >> "$HOME/.claude/CLAUDE.md"
