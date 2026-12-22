@@ -11,6 +11,7 @@ Kitty, fontes, NVM/Node, pnpm, Bun, Claude Code com skills, Docker, SSH e a estr
 - `dev-structure/`: fonte dos `CLAUDE.md` copiados para `~/dev` e `~/tools`. Edite aqui, não em `~`.
 - `claude/regras-globais.md`: regras acrescentadas ao `~/.claude/CLAUDE.md` pelo instalador, só se a seção `## Escopo` ainda não existir.
 - `claude/instalar-skills.sh`: hook que baixa as skills 5.6 no primeiro início do Claude Code. O repositório delas é de terceiros e fica preso a um commit: leia o diff antes de trocar.
+- `claude/skills/ui-audit/`: skill própria de auditoria de UI, copiada pelo instalador para `~/.claude/skills`.
 - `terminal-setup.tar.gz`: `.zshrc`, `.p10k.zsh`, config do Kitty e fontes. Fica no Git LFS (`.gitattributes`).
 
 ## Regras para mexer aqui

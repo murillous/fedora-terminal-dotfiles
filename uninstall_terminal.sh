@@ -29,8 +29,14 @@ if [ -d "$HOME/.local/share/fonts" ]; then
   fc-cache -f -v
 fi
 
-# 5. Remover o hook e as skills 5.6 do Claude Code (o ~/.claude/CLAUDE.md é do usuário e fica)
-echo "🧩 Removendo as skills 5.6 do Claude Code..."
+# 5. Remover o hook, as skills 5.6 e as de frontend do Claude Code (o ~/.claude/CLAUDE.md é do usuário e fica)
+echo "🧩 Removendo as skills 5.6 e de frontend do Claude Code..."
+export PATH="$HOME/.local/bin:$PATH"
+if command -v claude >/dev/null 2>&1; then
+  claude plugin uninstall frontend-design@claude-plugins-official
+  claude plugin uninstall frontend-slides@frontend-slides
+fi
+[ -f "$HOME/.claude/skills/ui-audit/.fedora-dotfiles" ] && rm -rf "$HOME/.claude/skills/ui-audit"
 if [ -f "$HOME/.claude/.skills-5-6" ]; then
   while IFS= read -r name; do
     [ -n "$name" ] && rm -rf "$HOME/.claude/skills/$name"

@@ -35,3 +35,6 @@ No primeiro início do Claude Code, um hook baixa as 15 skills de
 [CLAUDE.md-for-Opus-Sonnet-5.6](https://github.com/51bodila/CLAUDE.md-for-Opus-Sonnet-5.6), sempre do mesmo commit
 revisado, sem sobrescrever skills que já existem. Se os comandos não aparecerem, feche e abra o Claude Code.
 Para começar, use `/pick-my-3`.
+
+Para UI, o instalador inclui `frontend-design` (criar telas), `ui-audit` (revisar acessibilidade e usabilidade) e
+`frontend-slides` (apresentações em HTML). O Ponytail vem ativo em modo `full`.

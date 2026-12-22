@@ -98,7 +98,7 @@ if [ ! -x "$HOME/.bun/bin/bun" ]; then
   curl -fsSL https://bun.sh/install | bash
 fi
 
-# 7. Claude Code + skills do Matt Pocock + Caveman + Context Mode
+# 7. Claude Code + skills do Matt Pocock + Context Mode + Ponytail + frontend
 echo "🤖 Instalando Claude Code..."
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v claude >/dev/null 2>&1; then
@@ -108,9 +108,6 @@ fi
 echo "🧠 Instalando as skills do Matt Pocock..."
 claude plugin marketplace add anthropics/claude-plugins-official 2>/dev/null
 claude plugin install mattpocock-skills@claude-plugins-official
-
-echo "🪨 Instalando as skills do Caveman..."
-npx -y skills add JuliusBrussee/caveman -g -s '*' -y
 
 echo "🗜️  Instalando o Context Mode..."
 claude plugin marketplace add mksglu/context-mode
@@ -124,6 +121,11 @@ claude plugin install ponytail@ponytail
 mkdir -p "$HOME/.config/ponytail" "$HOME/.claude"
 echo '{ "defaultMode": "full" }' > "$HOME/.config/ponytail/config.json"
 
+echo "🎨 Instalando as skills de frontend..."
+claude plugin install frontend-design@claude-plugins-official
+claude plugin marketplace add https://github.com/zarazhangrui/frontend-slides.git
+claude plugin install frontend-slides@frontend-slides
+
 # Skills para Opus 5.6 e Sonnet 5.6: um hook baixa na primeira vez que o Claude Code abrir
 echo "🧩 Preparando as skills 5.6 para o primeiro início do Claude Code..."
 CLAUDE_FILES_URL="https://raw.githubusercontent.com/murillous/fedora-terminal-dotfiles/main/claude"
@@ -136,20 +138,28 @@ else
   echo "⚠️  Não foi possível baixar o hook das skills 5.6."
 fi
 
-# O caveman (só skills) não tem hook próprio: um SessionStart injeta a skill em toda sessão.
-# O mesmo merge zera a atribuição do Claude em commits e PRs. Node porque o settings.json já
+# ui-audit: skill própria, guardada neste repositório. O marcador diz ao desinstalador que ela veio daqui.
+UI_AUDIT_DIR="$HOME/.claude/skills/ui-audit"
+if [ ! -e "$UI_AUDIT_DIR" ]; then
+  if UI_AUDIT="$(curl -fsSL "$CLAUDE_FILES_URL/skills/ui-audit/SKILL.md")"; then
+    mkdir -p "$UI_AUDIT_DIR"
+    printf '%s\n' "$UI_AUDIT" > "$UI_AUDIT_DIR/SKILL.md"
+    touch "$UI_AUDIT_DIR/.fedora-dotfiles"
+  else
+    echo "⚠️  Não foi possível baixar a skill ui-audit."
+  fi
+fi
+
+# Registra o hook das skills, remove o hook do Caveman deixado por versões antigas deste instalador
+# e zera a atribuição do Claude em commits e PRs. Node porque o settings.json já
 # pode existir (os plugins acima escrevem nele) e precisa ser mesclado, não sobrescrito.
 node -e '
 const fs = require("fs");
 const file = process.env.HOME + "/.claude/settings.json";
 const s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-const command = "printf \"CAVEMAN MODE ACTIVE — mode: caveman (full)\\n\\n\"; cat \"$HOME/.agents/skills/caveman/SKILL.md\"";
 s.attribution = { commit: "", pr: "" };
 s.hooks ??= {};
-s.hooks.SessionStart ??= [];
-if (!s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === command))) {
-  s.hooks.SessionStart.push({ matcher: "startup|resume|clear|compact", hooks: [{ type: "command", command }] });
-}
+s.hooks.SessionStart = (s.hooks.SessionStart ?? []).filter((h) => !h.hooks?.some((c) => c.command?.includes("CAVEMAN MODE ACTIVE")));
 const skillsCommand = "bash \"$HOME/.claude/hooks/instalar-skills.sh\"";
 if (fs.existsSync(process.env.HOME + "/.claude/hooks/instalar-skills.sh") &&
     !s.hooks.SessionStart.some((h) => h.hooks?.some((c) => c.command === skillsCommand))) {
